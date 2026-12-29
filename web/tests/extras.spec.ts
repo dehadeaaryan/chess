@@ -25,6 +25,29 @@ test('daily puzzle hints and streak',async({page})=>{
  await play(page,data.id===0?'Re8#':'Qg7#');await expect(page.getByRole('status')).toContainText('Solved');await expect(page.getByRole('status')).toContainText('1 day streak');
  page.on('dialog',d=>d.accept());await page.getByRole('button',{name:'Daily puzzle ↗',exact:true}).click();await play(page,data.id===0?'Re8#':'Qg7#');await expect(page.getByRole('status')).toContainText('1 day streak');
 });
+test('a solved puzzle does not block the first move in a friend match',async({page,browser})=>{
+ await start(page);
+ await page.getByText('Game settings',{exact:true}).click();
+ const puzzle=page.waitForResponse(r=>r.url().endsWith('/api/puzzle') && r.request().method()==='GET');
+ await page.getByRole('button',{name:'Daily puzzle ↗'}).click();
+ const data=await (await puzzle).json();
+ await expect(page.getByRole('status')).toContainText('Find mate in one');
+ await play(page,data.id===0?'Re8#':'Qg7#');
+ await expect(page.getByRole('status')).toContainText('Solved');
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Invite a friend ↗'}).click();
+ await expect(page.getByText('You play white · Waiting for a friend')).toBeVisible();
+ await expect(page.getByLabel('Or enter a move')).toBeDisabled();
+ const friend=await browser.newPage();
+ try {
+  await friend.goto(page.url());
+  await friend.getByRole('button',{name:'Join match'}).click();
+  await expect(page.getByText('You play white',{exact:true})).toBeVisible();
+  await expect(page.getByLabel('Or enter a move')).toBeEnabled();
+  await play(page,'e4');
+  await expect(h(friend)).toHaveText('Black to move');
+ } finally {await friend.close();}
+});
 test('friend invite turns spectator refresh resignation',async({page,browser,baseURL})=>{
  await start(page);await page.getByText('Game settings',{exact:true}).click();await page.getByLabel('Friend match clock').selectOption('180');await page.getByRole('button',{name:'Invite a friend ↗',exact:true}).click();
  await expect(page.getByText('You play white · Waiting for a friend',{exact:true})).toBeVisible();await expect(page.getByLabel('Or enter a move')).toBeDisabled();

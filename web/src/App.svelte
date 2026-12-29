@@ -166,7 +166,7 @@
   async function createMatch() {
     if(!resetAllowed()) return;
     busy=true;error='';
-    try {const data=await jsonRequest('/api/matches',{clock:Number(clockChoice)}); matchId=data.id;matchToken=data.token;localStorage.setItem(`chess-match-${matchId}`,matchToken); opponent='local';puzzle=null;replayMode=false;reviewed=null;shareURL=`${location.origin}/?match=${matchId}`;history.replaceState(null,'',`?match=${matchId}`);acceptMatch(await jsonRequest(`/api/matches/${matchId}`,{token:matchToken}));notice='Send the invitation link to your friend.';}
+    try {const data=await jsonRequest('/api/matches',{clock:Number(clockChoice)}); matchId=data.id;matchToken=data.token;localStorage.setItem(`chess-match-${matchId}`,matchToken); opponent='local';puzzle=null;puzzleSolved=false;replayMode=false;reviewed=null;shareURL=`${location.origin}/?match=${matchId}`;history.replaceState(null,'',`?match=${matchId}`);acceptMatch(await jsonRequest(`/api/matches/${matchId}`,{token:matchToken}));notice='Send the invitation link to your friend.';}
     catch(e) {error=String(e instanceof Error ? e.message : e);}
     finally {busy=false;}
   }
